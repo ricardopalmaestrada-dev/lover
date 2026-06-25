@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lado A — Para mi Amorcito 💛</title>
+<link href="https://fonts.googleapis.com/css2?family=VT323&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Special Elite', cursive;
+    background: #0a0a1a;
+    min-height: 100vh;
+    color: #f0e6c8;
+    overflow-x: hidden;
+  }
+
+  #game-root {
+    min-height: 100vh;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .screen { display: none; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; padding: 2rem; text-align: center; width: 100%; }
+  .screen.active { display: flex; }
+
+  .stars { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+  .star { position: absolute; background: #fff; border-radius: 50%; animation: twinkle 2s infinite alternate; }
+  @keyframes twinkle { from { opacity: 0.2; } to { opacity: 1; } }
+
+  .sunset-bg {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: linear-gradient(180deg, #0a0a2e 0%, #1a1040 30%, #3d1060 55%, #7a2060 70%, #c0504a 85%, #e07030 100%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .content { position: relative; z-index: 2; width: 100%; max-width: 560px; }
+
+  .cassette-art { font-size: 64px; margin-bottom: 1rem; animation: float 3s ease-in-out infinite; }
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+
+  .title-main {
+    font-family: 'VT323', monospace;
+    font-size: 48px;
+    color: #f5c842;
+    text-shadow: 2px 2px 0 #c0504a, 4px 4px 0 #7a2060;
+    letter-spacing: 4px;
+    margin-bottom: 0.3rem;
+  }
+  .title-sub { font-size: 15px; color: #f0a080; margin-bottom: 0.3rem; letter-spacing: 2px; }
+  .title-name { font-size: 26px; color: #f5c842; margin-bottom: 1.8rem; }
+
+  .btn {
+    background: transparent;
+    border: 2px solid #f5c842;
+    color: #f5c842;
+    font-family: 'VT323', monospace;
+    font-size: 26px;
+    padding: 10px 36px;
+    cursor: pointer;
+    letter-spacing: 2px;
+    transition: all 0.2s;
+    margin: 6px;
+  }
+  .btn:hover { background: #f5c842; color: #0a0a1a; transform: scale(1.05); }
+  .btn.pink { border-color: #f080b0; color: #f080b0; }
+  .btn.pink:hover { background: #f080b0; color: #0a0a1a; }
+
+  .progress-bar {
+    width: 100%; height: 8px;
+    background: #1a1040;
+    border: 1px solid #3d1060;
+    margin-bottom: 1.5rem;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, #f5c842, #f080b0); transition: width 0.5s; }
+
+  .level-badge {
+    font-family: 'VT323', monospace;
+    font-size: 20px;
+    color: #f080b0;
+    letter-spacing: 3px;
+    margin-bottom: 0.5rem;
+  }
+  .question-text {
+    font-size: 19px;
+    color: #f0e6c8;
+    line-height: 1.6;
+    margin-bottom: 1.5rem;
+    min-height: 60px;
+  }
+  .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
+  .option-btn {
+    background: rgba(255,255,255,0.04);
+    border: 1.5px solid #3d1060;
+    color: #f0e6c8;
+    font-family: 'Special Elite', cursive;
+    font-size: 14px;
+    padding: 13px 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: left;
+    border-radius: 4px;
+    line-height: 1.4;
+  }
+  .option-btn:hover { border-color: #f5c842; background: rgba(245,200,66,0.08); }
+  .option-btn.correct { border-color: #70e090; background: rgba(112,224,144,0.12); color: #70e090; }
+  .option-btn.wrong { border-color: #e05050; background: rgba(224,80,80,0.12); color: #e05050; }
+
+  .feedback-msg { font-size: 15px; margin-top: 1rem; min-height: 52px; color: #f5c842; font-style: italic; line-height: 1.5; }
+
+  .photo-puzzle { display: grid; grid-template-columns: repeat(3, 90px); gap: 4px; margin: 1rem auto; }
+  .puzzle-cell {
+    width: 90px; height: 90px;
+    background: #1a1040;
+    border: 1px solid #3d1060;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 30px;
+    cursor: pointer;
+    transition: all 0.2s;
+    border-radius: 4px;
+  }
+  .puzzle-cell:hover { border-color: #f5c842; transform: scale(1.05); }
+  .puzzle-cell.revealed { background: rgba(245,200,66,0.1); border-color: #f5c842; }
+
+  .final-card {
+    background: rgba(255,255,255,0.04);
+    border: 1.5px solid #f5c842;
+    border-radius: 8px;
+    padding: 1.5rem 1.8rem;
+    margin: 1rem 0;
+    text-align: left;
+    line-height: 1.8;
+  }
+  .final-card p { margin-bottom: 0.9rem; font-size: 15px; color: #f0e6c8; }
+  .final-card .signature { color: #f5c842; font-size: 20px; text-align: right; margin-top: 1rem; }
+
+  .score-display {
+    font-family: 'VT323', monospace;
+    font-size: 40px;
+    color: #f5c842;
+    margin: 0.5rem 0;
+  }
+  .hearts { font-size: 30px; letter-spacing: 4px; margin: 0.5rem 0; }
+
+  .polaroid {
+    background: #fff;
+    padding: 10px 10px 28px;
+    display: inline-block;
+    margin: 0.6rem;
+    box-shadow: 3px 3px 10px rgba(0,0,0,0.6);
+  }
+  .polaroid-inner { width: 120px; height: 90px; background: #1a1040; display: flex; align-items: center; justify-content: center; font-size: 42px; }
+  .polaroid-caption { font-size: 11px; color: #333; text-align: center; margin-top: 5px; font-family: 'Special Elite', cursive; }
+
+  .vinyl { font-size: 80px; animation: spin 4s linear infinite; display: inline-block; }
+  @keyframes spin { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+
+  .tape-counter {
+    font-family: 'VT323', monospace;
+    font-size: 15px;
+    color: #7060a0;
+    letter-spacing: 2px;
+    margin-bottom: 1.5rem;
+  }
+</style>
+</head>
+<body>
+<div id="game-root">
+  <div class="sunset-bg"></div>
+  <div class="stars" id="stars"></div>
+
+  <!-- PANTALLA 1: TÍTULO -->
+  <div class="screen active" id="screen-title">
+    <div class="content">
+      <div class="cassette-art">📼</div>
+      <div class="title-main">LADO A</div>
+      <div class="title-sub">★ una aventura especial para ★</div>
+      <div class="title-name">✨ mi Amorcito ✨</div>
+      <div style="font-size:13px; color:#7060a0; margin-bottom:1.5rem; letter-spacing:1px;">[ grabado con todo el amor del mundo — estilo '93 ]</div>
+      <div style="margin-bottom:1.2rem;">
+        <div class="polaroid" style="transform:rotate(-3deg)">
+          <div class="polaroid-inner">📸</div>
+          <div class="polaroid-caption">mi amorcito, siempre</div>
+        </div>
+        <div class="polaroid" style="transform:rotate(2deg)">
+          <div class="polaroid-inner">🌅</div>
+          <div class="polaroid-caption">su atardecer favorito</div>
+        </div>
+      </div>
+      <button class="btn" onclick="startGame()">▶ PLAY</button>
+    </div>
+  </div>
+
+  <!-- PANTALLA 2: QUIZ -->
+  <div class="screen" id="screen-quiz">
+    <div class="content">
+      <div class="tape-counter" id="tape-counter">♫ ■■□□□□□□□□ LADO A</div>
+      <div class="progress-bar"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+      <div class="level-badge" id="level-badge">NIVEL 1</div>
+      <div class="question-text" id="question-text"></div>
+      <div class="options-grid" id="options-grid"></div>
+      <div class="feedback-msg" id="feedback-msg"></div>
+    </div>
+  </div>
+
+  <!-- PANTALLA 3: PUZZLE FOTOGRÁFICO -->
+  <div class="screen" id="screen-puzzle">
+    <div class="content">
+      <div class="level-badge">🎞️ MODO FOTÓGRAFA</div>
+      <div class="question-text">
+        Mi amorcito, con ese ojo que tenés para ver lo bello...<br>
+        <span style="font-size:13px; color:#a080c0;">Tocá cada marco para revelar el momento 🌸</span>
+      </div>
+      <div class="photo-puzzle" id="photo-puzzle"></div>
+      <div class="feedback-msg" id="puzzle-feedback"></div>
+      <button class="btn pink" id="puzzle-next" style="display:none" onclick="showFinal()">ver tu carta ▶</button>
+    </div>
+  </div>
+
+  <!-- PANTALLA 4: MENSAJE FINAL -->
+  <div class="screen" id="screen-final">
+    <div class="content">
+      <div class="vinyl">💿</div>
+      <div style="font-family:'VT323',monospace; font-size:32px; color:#f5c842; margin: 0.5rem 0;">FIN DEL LADO A</div>
+      <div class="score-display" id="final-score">0 pts</div>
+      <div class="hearts" id="final-hearts">🌟🌟🌟</div>
+
+      <div class="final-card">
+        <p>Oye, mi amorcito...</p>
+        <p>Sé que estos días han sido pesados. Que hay cosas de la familia que duelen mucho y que a veces uno no sabe ni cómo ponerse de pie frente a todo eso.</p>
+        <p>Pero te veo a vos — con tu cámara buscando luz bonita, encontrando atardeceres donde otros solo ven el fin del día. Eso no lo tiene cualquiera, y eso sos vos.</p>
+        <p>Los perros te eligen, el café te abraza, y Soda Stereo todavía suena como si cantara solo para vos. Hay algo muy especial en la forma en que mirás el mundo, aunque ahora mismo no lo puedas sentir tanto.</p>
+        <p>Este jueguito es solo para recordarte que alguien te piensa, que estás acompañada, y que este momento difícil también va a pasar — como siempre pasan las nubes antes del atardecer más bonito que vas a fotografiar.</p>
+        <p>Te quiero mucho, mi amorcito. Más de lo que te imaginas. 💛</p>
+        <div class="signature">con todo mi amor 🌅</div>
+      </div>
+      <button class="btn" onclick="restartGame()">⟲ rebobinar y jugar de nuevo</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Estrellas
+  const starsEl = document.getElementById('stars');
+  for(let i = 0; i < 70; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = Math.random() * 2.5 + 0.5;
+    s.style.cssText = `width:${size}px;height:${size}px;top:${Math.random()*100}%;left:${Math.random()*100}%;animation-delay:${Math.random()*3}s;animation-duration:${1.5+Math.random()*2}s;opacity:${Math.random()*0.5+0.1}`;
+    starsEl.appendChild(s);
+  }
+
+  let score = 0;
+  let currentQ = 0;
+  let answered = false;
+  let puzzleRevealed = 0;
+
+  const questions = [
+    {
+      level: "NIVEL 1 — Los 90s",
+      q: "¿En qué año se lanzó 'Dynamo', el álbum de Soda Stereo que transformó el rock latinoamericano?",
+      opts: ["1990", "1992", "1987", "1995"],
+      correct: 1,
+      ok: "¡Exacto, amorcito! Dynamo (1992) — sintetizadores, texturas oscuras y Gustavo en modo genio puro. 🎸",
+      fail: "Fue en 1992 — Dynamo llegó para cambiar todo, amorcito. Un disco adelantado a su tiempo, como vos."
+    },
+    {
+      level: "NIVEL 2 — Fotografía",
+      q: "En fotografía, la 'hora dorada' es ese momento mágico donde la luz es perfecta. ¿Cuándo ocurre?",
+      opts: ["Al mediodía", "Al amanecer o atardecer", "A las 3pm", "Con nubes"],
+      correct: 1,
+      ok: "¡Perfectísimo, mi amor! Ese momento cuando el sol roza el horizonte y todo brilla dorado... igual que vos. 🌅📸",
+      fail: "Es al amanecer o atardecer, amorcito — cuando la luz es suave, cálida y hace magia. ¡Justo como la captás vos!"
+    },
+    {
+      level: "NIVEL 3 — Perros",
+      q: "¿Por qué los perros son los mejores compañeros en los días difíciles?",
+      opts: ["Porque son ruidosos", "Porque no juzgan y siempre están", "Porque comen mucho", "Por ninguna razón"],
+      correct: 1,
+      ok: "Eso, exactamente eso, amorcito. Un perro no necesita palabras para decirte que estás acompañada. 🐶💛",
+      fail: "¡Porque no juzgan y siempre están, mi amor! El amor más honesto del mundo. Como el que yo siento por vos."
+    },
+    {
+      level: "NIVEL 4 — Café",
+      q: "Se dice que el café sabe mejor cuando...",
+      opts: ["Está frío", "Lo tomás con calma o con alguien especial", "Tiene muchos litros", "Es instantáneo"],
+      correct: 1,
+      ok: "¡Sí, amorcito! Un café bien tomado es un momento tuyo. Solo tuyo. ☕🌸",
+      fail: "La respuesta era esa — con calma o buena compañía. Nada más perfecto. Como tomar un café pensando en vos."
+    },
+    {
+      level: "NIVEL 5 — Soda Stereo",
+      q: "¿Cuál es la canción de Soda Stereo que dice 'me verás volver'?",
+      opts: ["De Música Ligera", "Persiana Americana", "Me Verás Volver", "En la Ciudad de la Furia"],
+      correct: 2,
+      ok: "¡Brillante, amorcito! 'Me Verás Volver' — la despedida que fue un regreso. Como los buenos momentos. 🎶",
+      fail: "Es 'Me Verás Volver', amorcito — el himno del regreso de Soda. Una canción tan bonita como vos."
+    }
+  ];
+
+  const puzzleMoments = [
+    { emoji: "🌅", text: "El atardecer que nadie más notó", msg: "Esa hora donde el cielo se pone rojo y naranja... vos lo fotografiaste primero, amorcito." },
+    { emoji: "☕", text: "El café de la tarde", msg: "Ese momento tuyo, tranquilo, recargando energías. Te lo merecés." },
+    { emoji: "🐶", text: "Un perro feliz", msg: "El amor más genuino del mundo — sin condiciones, sin excusas. Como el mío." },
+    { emoji: "📸", text: "La foto perfecta", msg: "Ese clic preciso, amorcito. Solo vos sabés cuándo es el momento." },
+    { emoji: "🎸", text: "Soda Stereo en los 90s", msg: "Gustavo cantando como si el tiempo no existiera. Clásico eterno, como vos." },
+    { emoji: "💛", text: "Alguien que te quiere", msg: "Este momento. Ahora mismo. No estás sola, amorcito. Nunca." },
+    { emoji: "🌿", text: "Un día tranquilo", msg: "Esos días llegan, mi amor. Siempre llegan después de la tormenta." },
+    { emoji: "✨", text: "Luz entre las nubes", msg: "Incluso en los días más grises hay luz. Siempre hay luz. Y vos la encontrás." },
+    { emoji: "🎞️", text: "Un rollo de película", msg: "Lo que queda cuando revelás: momentos que importan. Igual que vos para mí." }
+  ];
+
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    window.scrollTo(0, 0);
+  }
+
+  function startGame() {
+    score = 0; currentQ = 0; answered = false;
+    showScreen('screen-quiz');
+    renderQuestion();
+  }
+
+  function renderQuestion() {
+    if (currentQ >= questions.length) { showPuzzle(); return; }
+    const q = questions[currentQ];
+    const pct = Math.round((currentQ / questions.length) * 100);
+    document.getElementById('prog-fill').style.width = pct + '%';
+    document.getElementById('level-badge').textContent = q.level;
+    document.getElementById('question-text').textContent = q.q;
+    document.getElementById('feedback-msg').textContent = '';
+    answered = false;
+
+    const filled = currentQ * 2;
+    const empty = 10 - filled;
+    const blocks = '■'.repeat(filled) + '□'.repeat(empty);
+    document.getElementById('tape-counter').textContent = '♫ ' + blocks + ' LADO A';
+
+    const grid = document.getElementById('options-grid');
+    grid.innerHTML = '';
+    q.opts.forEach((opt, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'option-btn';
+      btn.textContent = opt;
+      btn.onclick = () => answer(i, btn);
+      grid.appendChild(btn);
+    });
+  }
+
+  function answer(idx, btn) {
+    if (answered) return;
+    answered = true;
+    const q = questions[currentQ];
+    const allBtns = document.querySelectorAll('.option-btn');
+    allBtns[q.correct].classList.add('correct');
+    if (idx === q.correct) {
+      score += 100;
+      document.getElementById('feedback-msg').textContent = q.ok;
+      btn.classList.add('correct');
+    } else {
+      btn.classList.add('wrong');
+      document.getElementById('feedback-msg').textContent = q.fail;
+    }
+    setTimeout(() => { currentQ++; renderQuestion(); }, 2400);
+  }
+
+  function showPuzzle() {
+    puzzleRevealed = 0;
+    showScreen('screen-puzzle');
+    document.getElementById('puzzle-feedback').textContent = '';
+    document.getElementById('puzzle-next').style.display = 'none';
+
+    const grid = document.getElementById('photo-puzzle');
+    grid.innerHTML = '';
+    const shuffled = [...puzzleMoments].sort(() => Math.random() - 0.5);
+    shuffled.forEach((item) => {
+      const cell = document.createElement('div');
+      cell.className = 'puzzle-cell';
+      cell.innerHTML = '?';
+      cell.onclick = () => {
+        if (cell.classList.contains('revealed')) return;
+        cell.innerHTML = item.emoji;
+        cell.classList.add('revealed');
+        puzzleRevealed++;
+        document.getElementById('puzzle-feedback').textContent = item.msg;
+        if (puzzleRevealed >= shuffled.length) {
+          score += 50;
+          document.getElementById('puzzle-next').style.display = 'inline-block';
+        }
+      };
+      grid.appendChild(cell);
+    });
+  }
+
+  function showFinal() {
+    showScreen('screen-final');
+    document.getElementById('final-score').textContent = score + ' pts';
+    const hearts = score >= 400 ? '⭐⭐⭐⭐⭐' : score >= 200 ? '⭐⭐⭐⭐' : '⭐⭐⭐';
+    document.getElementById('final-hearts').textContent = hearts;
+  }
+
+  function restartGame() { showScreen('screen-title'); }
+</script>
+</body>
+</html>
